@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>International Coffee Product Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #6F4E37; }
+        .language-selector { margin-bottom: 20px; text-align: right; }
+        .language-selector label { margin-right: 10px; }
+        .product-card { border: 1px solid #ddd; padding: 20px; border-radius: 5px; margin-top: 20px; background-color: #f9f9f9; }
+        .product-card h2 { color: #4A2C2A; margin-top: 0; }
+        .product-card p { line-height: 1.6; }
+        .price { font-size: 1.5em; font-weight: bold; color: #B06500; margin-top: 15px; }
+        button { background-color: #6F4E37; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; margin-top: 20px; }
+        button:hover { background-color: #5A3E2A; }
+        .date-display { margin-top: 20px; font-style: italic; color: #555; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="language-selector">
+            <label for="lang-select">Select Language:</label>
+            <select id="lang-select">
+                <option value="en-US">English</option>
+                <option value="tr-TR">Türkçe</option>
+                <option value="es-ES">Español</option>
+            </select>
+        </div>
+
+        <h1>International Coffee Brand</h1>
+
+        <div class="product-card">
+            <h2 id="product-name"></h2>
+            <p id="product-description"></p>
+            <div class="price">
+                <span id="price-label"></span> <span id="product-price"></span>
+            </div>
+            <button id="add-to-cart-btn"></button>
+        </div>
+
+        <div class="date-display">
+            <span id="date-label"></span> <span id="current-date"></span>
+        </div>
+    </div>
+
+    <script>
+        // --- Internationalization Data --- 
+        // This object holds all translated strings and locale-specific settings.
+        const translations = {
+            "en-US": {
+                productName: "Premium Arabica Blend",
+                productDescription: "Our signature blend, carefully roasted for a rich and aromatic experience. Perfect for your morning ritual or an afternoon pick-me-up.",
+                priceLabel: "Price:",
+                addToCart: "Add to Cart",
+                dateLabel: "Today's Date:",
+                currency: "USD",
+                locale: "en-US"
+            },
+            "tr-TR": {
+                productName: "Özel Arabica Karışımı",
+                productDescription: "Zengin ve aromatik bir deneyim için özenle kavrulmuş özel karışımımız. Sabah ritüeliniz veya öğleden sonra enerji takviyeniz için mükemmel.",
+                priceLabel: "Fiyat:",
+                addToCart: "Sepete Ekle",
+                dateLabel: "Bugünün Tarihi:",
+                currency: "TRY",
+                locale: "tr-TR"
+            },
+            "es-ES": {
+                productName: "Mezcla Arábica Premium",
+                productDescription: "Nuestra mezcla distintiva, cuidadosamente tostada para una experiencia rica y aromática. Perfecta para tu ritual matutino o un estimulante por la tarde.",
+                priceLabel: "Precio:",
+                addToCart: "Añadir al Carrito",
+                dateLabel: "Fecha de Hoy:",
+                currency: "EUR",
+                locale: "es-ES"
+            }
+        };
+
+        const basePrice = 15.99; // Base price for the product, to be formatted by locale
+
+        // --- DOM Elements --- 
+        const langSelect = document.getElementById('lang-select');
+        const productNameElem = document.getElementById('product-name');
+        const productDescriptionElem = document.getElementById('product-description');
+        const priceLabelElem = document.getElementById('price-label');
+        const productPriceElem = document.getElementById('product-price');
+        const addToCartBtn = document.getElementById('add-to-cart-btn');
+        const dateLabelElem = document.getElementById('date-label');
+        const currentDateElem = document.getElementById('current-date');
+
+        // --- Update UI Function --- 
+        // This function updates all visible text and formats based on the selected language.
+        function updateUI(lang) {
+            const data = translations[lang];
+            if (!data) {
+                console.error("Language data not found for:", lang);
+                return;
+            }
+
+            // Update text content based on selected language (simple string translation)
+            productNameElem.textContent = data.productName;
+            productDescriptionElem.textContent = data.productDescription;
+            priceLabelElem.textContent = data.priceLabel;
+            addToCartBtn.textContent = data.addToCart;
+
+            // Illustrates currency formatting using Intl.NumberFormat for locale-specific currency display
+            const currencyFormatter = new Intl.NumberFormat(data.locale, {
+                style: 'currency',
+                currency: data.currency
+            });
+            productPriceElem.textContent = currencyFormatter.format(basePrice);
+
+            // Illustrates date formatting using Intl.DateTimeFormat for locale-specific date display
+            const today = new Date();
+            const dateFormatter = new Intl.DateTimeFormat(data.locale, {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            dateLabelElem.textContent = data.dateLabel;
+            currentDateElem.textContent = dateFormatter.format(today);
+
+            // Update the HTML lang attribute for better accessibility and SEO
+            document.documentElement.lang = data.locale.split('-')[0];
+        }
+
+        // --- Event Listener --- 
+        // Changes the UI when a new language is selected from the dropdown.
+        langSelect.addEventListener('change', (event) => {
+            updateUI(event.target.value);
+        });
+
+        // --- Initial Load --- 
+        // Sets the initial language based on the browser's preference or defaults to English.
+        const userLang = navigator.language || navigator.userLanguage; // Get browser's preferred language
+        let initialLang = 'en-US';
+        // Check if a direct match exists or a general language match (e.g., 'tr' for 'tr-TR')
+        if (translations[userLang]) {
+            initialLang = userLang;
+        } else if (userLang.startsWith('tr')) {
+            initialLang = 'tr-TR';
+        } else if (userLang.startsWith('es')) {
+            initialLang = 'es-ES';
+        }
+        langSelect.value = initialLang; // Set the dropdown to the detected language
+        updateUI(initialLang); // Render the page in the initial language
+    </script>
+</body>
+</html>
